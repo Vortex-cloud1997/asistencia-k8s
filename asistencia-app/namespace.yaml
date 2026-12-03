@@ -1,0 +1,7 @@
+# El namespace viaja con la app: ArgoCD lo crea en el primer sync.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: asistencia
+  labels:
+    app.kubernetes.io/part-of: asistencia

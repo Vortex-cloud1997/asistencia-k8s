@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: asistencia-app
+  namespace: asistencia
+  labels:
+    app.kubernetes.io/name: asistencia-app
+    app.kubernetes.io/instance: asistencia-app
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: asistencia
+spec:
+  selector:
+    app.kubernetes.io/instance: asistencia-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

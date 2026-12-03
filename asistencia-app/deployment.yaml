@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: asistencia-app
+  namespace: asistencia
+  labels:
+    app.kubernetes.io/name: asistencia-app
+    app.kubernetes.io/instance: asistencia-app
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: asistencia
+spec:
+  replicas: 1                                # una sola por la RAM del lab
+  # El selector NO se puede cambiar después de crear el Deployment
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: asistencia-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: asistencia-app
+        app.kubernetes.io/instance: asistencia-app
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: asistencia
+    spec:
+      securityContext:
+        runAsNonRoot: true                   # la imagen de Quarkus corre como el usuario 185
+      containers:
+        - name: asistencia-app
+          # El pipeline cambia esta línea por el SHA del commit (PR automático)
+          image: ghcr.io/vortex-cloud1997/asistencia-app:main
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # --- Base de datos: la misma credencial que usa PostgreSQL ---
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: jdbc:postgresql://asistencia-postgres:5432/asistencia
+            - name: QUARKUS_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef: { name: asistencia-db, key: POSTGRES_USER }
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: asistencia-db, key: POSTGRES_PASSWORD }
+            - name: QUARKUS_DATASOURCE_JDBC_MAX_SIZE
+              value: "8"                     # PostgreSQL acepta 20 conexiones en total
+
+            # --- PROTOTIPO: tablas nuevas + datos de prueba en cada arranque ---
+            # Los datos se BORRAN al reiniciar el pod. Antes de producción: migraciones con Flyway.
+            # (Se ponen los dos nombres de la propiedad; el que Quarkus no reconozca solo genera un aviso.)
+            - name: QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY
+              value: drop-and-create
+            - name: QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION
+              value: drop-and-create
+            - name: QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT
+              value: import.sql
+
+            # --- Reglas y sesión ---
+            - name: ASISTENCIA_VALIDAR_RED
+              value: "true"
+            - name: ASISTENCIA_SESION_SECRETO
+              valueFrom:
+                secretKeyRef: { name: asistencia-app, key: ASISTENCIA_SESION_SECRETO }
+
+            # --- JVM: el heap como porcentaje del límite de memoria (35% de 384Mi ≈ 134 MB) ---
+            - name: JAVA_MAX_MEM_RATIO
+              value: "35"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          # El i3 tarda en arrancar la JVM: startupProbe da hasta 2,5 min antes de que liveness empiece a juzgar
+          startupProbe:
+            httpGet: { path: /asistencia/q/health/started, port: http }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /asistencia/q/health/ready, port: http }   # incluye la conexión a PostgreSQL
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /asistencia/q/health/live, port: http }
+            periodSeconds: 15
+            failureThreshold: 3

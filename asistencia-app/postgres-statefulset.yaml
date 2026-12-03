@@ -1,0 +1,73 @@
+# StatefulSet y no Deployment: nombre fijo (asistencia-postgres-0) y un disco propio que sobrevive al pod.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: asistencia-postgres
+  namespace: asistencia
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: asistencia-postgres
+    app.kubernetes.io/version: "17"
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: asistencia
+spec:
+  serviceName: asistencia-postgres     # el Service headless que le da el DNS
+  replicas: 1
+  # El selector NO se puede cambiar después de crear el StatefulSet: por eso se decide antes del primer despliegue
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: asistencia-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgresql
+        app.kubernetes.io/instance: asistencia-postgres
+        app.kubernetes.io/version: "17"
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: asistencia
+    spec:
+      containers:
+        - name: postgres
+          # Versión fijada. La 18 cambió la ruta de los datos: subir de versión es una migración, no un cambio de tag.
+          image: postgres:17-alpine
+          # Configuración chica para un servidor de 4 GB
+          args: ["-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+          ports:
+            - name: postgres
+              containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: asistencia-db          # POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+          env:
+            # Subcarpeta: la raíz del volumen puede traer "lost+found" y PostgreSQL exige una carpeta vacía
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 20
+            periodSeconds: 15
+  # Un PVC por réplica, con nombre <plantilla>-<statefulset>-<orden>: datos-asistencia-postgres-0.
+  # Si el pod muere, el nuevo asistencia-postgres-0 monta EL MISMO disco.
+  volumeClaimTemplates:
+    - metadata:
+        name: datos
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path        # el que trae K3s: guarda en el disco del servidor
+        resources:
+          requests:
+            storage: 1Gi

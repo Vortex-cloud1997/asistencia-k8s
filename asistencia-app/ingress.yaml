@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: asistencia-app
+  namespace: asistencia
+  labels:
+    app.kubernetes.io/name: asistencia-app
+    app.kubernetes.io/instance: asistencia-app
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: asistencia
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /asistencia
+            pathType: Prefix
+            backend:
+              service:
+                name: asistencia-app
+                port:
+                  name: http
