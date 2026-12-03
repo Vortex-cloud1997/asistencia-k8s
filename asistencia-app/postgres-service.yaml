@@ -1,0 +1,21 @@
+# Headless (clusterIP: None): no reparte tráfico, solo le da al pod un nombre DNS estable.
+# La app se conecta a "asistencia-postgres:5432" y siempre llega a asistencia-postgres-0.
+apiVersion: v1
+kind: Service
+metadata:
+  name: asistencia-postgres
+  namespace: asistencia
+  # Etiquetas recomendadas de Kubernetes: "name" es el software, "instance" es ESTA base en particular
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: asistencia-postgres
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: asistencia
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/instance: asistencia-postgres   # instance, no name: name se puede repetir
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
