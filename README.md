@@ -67,6 +67,6 @@ curl -s https://p20.nebulosa-ruffe.ts.net/asistencia/q/health
 
 ## Avisos del prototipo
 
-- **Los datos se borran al reiniciar la app** (`drop-and-create` + `import.sql`). El disco de PostgreSQL se conserva, pero las tablas se recrean. Antes de producción: migraciones con Flyway.
+- **Esquema con Flyway:** las tablas se crean y actualizan con migraciones versionadas; los datos se conservan al reiniciar.
 - **Imagen:** el pipeline de `asistencia-app` abre un PR aquí con el SHA nuevo; al hacer merge, ArgoCD despliega.
 - **RAM:** app con límite de 384 Mi (heap ≈ 35%) y PostgreSQL con 256 Mi.
