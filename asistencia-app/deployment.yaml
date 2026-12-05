@@ -44,16 +44,6 @@ spec:
             - name: QUARKUS_DATASOURCE_JDBC_MAX_SIZE
               value: "8"                     # PostgreSQL acepta 20 conexiones en total
 
-            # --- PROTOTIPO: tablas nuevas + datos de prueba en cada arranque ---
-            # Los datos se BORRAN al reiniciar el pod. Antes de producción: migraciones con Flyway.
-            # (Se ponen los dos nombres de la propiedad; el que Quarkus no reconozca solo genera un aviso.)
-            - name: QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY
-              value: drop-and-create
-            - name: QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION
-              value: drop-and-create
-            - name: QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT
-              value: import.sql
-
             # --- Reglas y sesión ---
             - name: ASISTENCIA_VALIDAR_RED
               value: "true"
