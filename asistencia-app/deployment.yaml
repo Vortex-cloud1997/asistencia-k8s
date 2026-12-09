@@ -48,7 +48,7 @@ spec:
             - name: ASISTENCIA_VALIDAR_RED
               value: "true"
             - name: ASISTENCIA_PWA_SERVICE_WORKER
-              value: "false"                 # procedimiento correctivo: desinstala el service worker en los teléfonos
+              value: "true"                 # procedimiento correctivo: desinstala el service worker en los teléfonos
             - name: ASISTENCIA_SESION_SECRETO
               valueFrom:
                 secretKeyRef: { name: asistencia-app, key: ASISTENCIA_SESION_SECRETO }
