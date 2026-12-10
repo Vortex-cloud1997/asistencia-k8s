@@ -49,10 +49,6 @@ spec:
               value: "true"
             - name: ASISTENCIA_PWA_SERVICE_WORKER
               value: "true"                 # procedimiento correctivo: desinstala el service worker en los teléfonos
-            - name: ASISTENCIA_SESION_SECRETO
-              valueFrom:
-                secretKeyRef: { name: asistencia-app, key: ASISTENCIA_SESION_SECRETO }
-
             # --- JVM: el heap como porcentaje del límite de memoria (35% de 384Mi ≈ 134 MB) ---
             - name: JAVA_MAX_MEM_RATIO
               value: "35"
