@@ -48,7 +48,11 @@ spec:
             - name: ASISTENCIA_VALIDAR_RED
               value: "true"
             - name: ASISTENCIA_PWA_SERVICE_WORKER
-              value: "true"                 # procedimiento correctivo: desinstala el service worker en los teléfonos
+              value: "true"                 # "false" = procedimiento correctivo: desinstala el service worker en los teléfonos
+            # Solo la huella de la llave del operador; sin el Secret, el pod arranca y /api/operator queda cerrado
+            - name: ASISTENCIA_OPERATOR_KEY_HASH
+              valueFrom:
+                secretKeyRef: { name: asistencia-operador, key: ASISTENCIA_OPERATOR_KEY_HASH, optional: true }
             # --- JVM: el heap como porcentaje del límite de memoria (35% de 384Mi ≈ 134 MB) ---
             - name: JAVA_MAX_MEM_RATIO
               value: "35"
