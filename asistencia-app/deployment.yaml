@@ -27,7 +27,7 @@ spec:
       containers:
         - name: asistencia-app
           # El pipeline cambia esta línea por el SHA del commit (PR automático)
-          image: ghcr.io/vortex-cloud1997/asistencia-app:79df76663e10e8713bc2801bbb84db3eb16b36c5
+          image: ghcr.io/vortex-cloud1997/asistencia-app:af8da45f0f8381b3b53893b0ccbdda72f7464f1f
           ports:
             - name: http
               containerPort: 8080
